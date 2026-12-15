@@ -1,0 +1,11 @@
+/target/
+${project.build.directory}/
+/data/
+.idea/
+.metadata/
+.settings/
+.classpath
+.project
+*.iml
+*.log
+.DS_Store

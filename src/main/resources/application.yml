@@ -1,0 +1,28 @@
+server:
+  port: ${PORT:3001}
+
+spring:
+  application:
+    name: alerta-norte-backend
+  profiles:
+    # Perfil por defecto 'h2' para arranque inmediato en demo/hackathon.
+    # Para usar MySQL o PostgreSQL: SPRING_PROFILES_ACTIVE=mysql o --spring.profiles.active=postgres
+    active: ${SPRING_PROFILES_ACTIVE:h2}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+app:
+  seed:
+    enabled: true
+  admin:
+    pin: ${ADMIN_PIN:2026}
+    secret: ${ADMIN_SECRET:alerta-norte-coer-trujillo-2026}

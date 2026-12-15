@@ -1,0 +1,38 @@
+-- Referencia DDL SQL (PostgreSQL / MySQL) para AlertaNorte
+
+CREATE TABLE IF NOT EXISTS incidents (
+    id BIGSERIAL PRIMARY KEY,
+    client_uuid VARCHAR(64) NOT NULL UNIQUE,
+    type VARCHAR(32) NOT NULL,
+    severity VARCHAR(16) NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'REPORTADO',
+    zone VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    photo_base64 TEXT,
+    confirmations_count INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS incident_confirmations (
+    id BIGSERIAL PRIMARY KEY,
+    incident_id BIGINT NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
+    device_id VARCHAR(120) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS help_posts (
+    id BIGSERIAL PRIMARY KEY,
+    post_type VARCHAR(16) NOT NULL,
+    category VARCHAR(32) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    zone VARCHAR(255) NOT NULL,
+    contact_name VARCHAR(120) NOT NULL,
+    contact_phone VARCHAR(40) NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'ABIERTO',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
