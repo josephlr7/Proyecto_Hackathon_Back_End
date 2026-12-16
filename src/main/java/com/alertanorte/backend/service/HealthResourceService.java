@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -41,10 +42,21 @@ public class HealthResourceService {
 
     @Transactional(readOnly = true)
     public List<MedicineResource> search(String q, String category, String district) {
-        String cleanQ = (q != null && !q.isBlank()) ? q.trim() : null;
-        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toUpperCase() : null;
-        String cleanDistrict = (district != null && !district.isBlank()) ? district.trim() : null;
-        return medicineRepository.search(cleanQ, cleanCategory, cleanDistrict);
+        String cleanQ = (q != null && !q.isBlank()) ? q.trim().toLowerCase(Locale.ROOT) : null;
+        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toUpperCase(Locale.ROOT) : null;
+        String cleanDistrict = (district != null && !district.isBlank()) ? district.trim().toLowerCase(Locale.ROOT) : null;
+
+        return medicineRepository.findAllByOrderByReferencePricePenAscIdAsc().stream()
+            .filter(item -> cleanCategory == null || cleanCategory.equalsIgnoreCase(item.getCategory()))
+            .filter(item -> cleanDistrict == null || containsIgnoreCase(item.getDistrict(), cleanDistrict))
+            .filter(item -> cleanQ == null
+                || containsIgnoreCase(item.getName(), cleanQ)
+                || containsIgnoreCase(item.getPharmacyName(), cleanQ))
+            .toList();
+    }
+
+    private static boolean containsIgnoreCase(String value, String lowerNeedle) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(lowerNeedle);
     }
 
     @Transactional
