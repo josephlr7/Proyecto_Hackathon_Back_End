@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: alerta-norte-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: DB_HOST
+        fromDatabase:
+          name: alerta-norte-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: alerta-norte-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: alerta-norte-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: alerta-norte-db
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: alerta-norte-db
+          property: password
+      - key: DB_SSLMODE
+        value: prefer
+      - key: ADMIN_PIN
+        value: "2026"
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350m -Xms128m -XX:+UseSerialGC
+
+databases:
+  - name: alerta-norte-db
+    databaseName: alerta_norte
+    user: alerta_norte_user
+    plan: free
+    region: oregon
